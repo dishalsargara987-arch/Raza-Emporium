@@ -76,7 +76,10 @@
           <h2>Owner Console</h2>
           <p>Manage clothing items, customer bookings, shop contact numbers, personal details, and product images.</p>
         </div>
-        <button class="btn btn-outline" id="resetDemoBtn" title="Restore default demo data">Reset Demo Data</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="lockOwnerBtn">Lock Console</button>
+          <button class="btn btn-outline" id="resetDemoBtn" title="Restore default demo data">Reset Demo Data</button>
+        </div>
       </div>
 
       <!-- Summary Stats -->
@@ -273,6 +276,29 @@
           <button type="submit" class="btn btn-primary full-btn" id="placeOrderBtn">Book &amp; Place Order</button>
         </form>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Owner Password Modal -->
+  <div id="ownerAuthModal" class="modal modal-center hidden">
+    <div class="modal-backdrop" id="closeAuthBackdrop"></div>
+    <div class="auth-dialog">
+      <div class="drawer-header">
+        <h3>Owner Console Login</h3>
+        <button class="icon-close" id="closeAuthBtn">&times;</button>
+      </div>
+      <form id="ownerAuthForm" class="auth-body">
+        <p class="auth-note">Enter the owner password to access inventory, bookings, and shop details.</p>
+        <div class="form-group">
+          <label for="ownerPasswordInput">Password</label>
+          <input type="password" id="ownerPasswordInput" placeholder="Enter password" autocomplete="current-password" required />
+        </div>
+        <p id="authErrorMsg" class="auth-error hidden">Incorrect password. Please try again.</p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary full-btn">Unlock Owner Console</button>
+        </div>
+      </form>
     </div>
   </div>
 

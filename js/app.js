@@ -1,3 +1,5 @@
+const OWNER_PASSWORD = "Raza@9950$";
+const OWNER_SESSION_KEY = "raza_owner_unlocked_v1";
 // ============ Default Data ============
 const DEFAULT_PROFILE = {
   shopName: "Raza Emporium",
@@ -410,16 +412,74 @@ function escapeHtml(str) {
 
 // ============ Event Wiring ============
 document.addEventListener("DOMContentLoaded", () => {
-  // Console switcher
+  // Helper to switch console views
+  function activateView(view) {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === view);
+    });
+    document.getElementById("userConsole").classList.toggle("active", view === "user");
+    document.getElementById("ownerConsole").classList.toggle("active", view === "owner");
+  }
+
+  const authModal = document.getElementById("ownerAuthModal");
+  const authInput = document.getElementById("ownerPasswordInput");
+  const authError = document.getElementById("authErrorMsg");
+
+  function openAuthModal() {
+    authError.classList.add("hidden");
+    authInput.value = "";
+    authModal.classList.remove("hidden");
+    setTimeout(() => authInput.focus(), 50);
+  }
+
+  function closeAuthModal() {
+    authModal.classList.add("hidden");
+    authError.classList.add("hidden");
+    authInput.value = "";
+  }
+
+  // Console switcher (Owner Console protected by password)
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
       const view = btn.dataset.view;
-      document.getElementById("userConsole").classList.toggle("active", view === "user");
-      document.getElementById("ownerConsole").classList.toggle("active", view === "owner");
+      if (view === "owner") {
+        if (sessionStorage.getItem(OWNER_SESSION_KEY) === "true") {
+          activateView("owner");
+        } else {
+          openAuthModal();
+        }
+      } else {
+        activateView("user");
+      }
     });
   });
+
+  // Owner password modal events
+  document.getElementById("closeAuthBtn").addEventListener("click", closeAuthModal);
+  document.getElementById("closeAuthBackdrop").addEventListener("click", closeAuthModal);
+
+  document.getElementById("ownerAuthForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (authInput.value === OWNER_PASSWORD) {
+      sessionStorage.setItem(OWNER_SESSION_KEY, "true");
+      closeAuthModal();
+      activateView("owner");
+      showToast("Owner Console unlocked");
+    } else {
+      authError.classList.remove("hidden");
+      authInput.select();
+    }
+  });
+
+  // Lock Owner Console button
+  const lockBtn = document.getElementById("lockOwnerBtn");
+  if (lockBtn) {
+    lockBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(OWNER_SESSION_KEY);
+      activateView("user");
+      showToast("Owner Console locked");
+    });
+  }
 
   // Owner sub-tabs
   document.querySelectorAll(".owner-tab-btn").forEach((btn) => {
